@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="csky" x1="0" y1="0" x2="0.1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="38%" stop-color="#312e81"/>
+      <stop offset="68%" stop-color="#be185d"/>
+      <stop offset="92%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <radialGradient id="cglow" cx="50%" cy="68%" r="44%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#ec4899" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#csky)"/>
+  <rect width="800" height="450" fill="url(#cglow)"/>
+  <!-- Sunset orb -->
+  <circle cx="400" cy="272" r="56" fill="#fde68a" opacity="0.82"/>
+  <!-- Coastal mountains -->
+  <path d="M0 300 L120 245 L245 280 L380 250 L540 282 L685 236 L800 278 L800 310 L0 310 Z" fill="#1e1b4b" opacity="0.78"/>
+  <!-- Downtown skyline silhouettes -->
+  <g fill="#0f172a">
+    <rect x="64" y="210" width="42" height="100"/>
+    <rect x="114" y="178" width="50" height="132"/>
+    <rect x="172" y="226" width="36" height="84"/>
+    <rect x="235" y="156" width="56" height="154"/>
+    <rect x="258" y="132" width="10" height="24"/>
+    <rect x="298" y="198" width="44" height="112"/>
+    <rect x="468" y="192" width="48" height="118"/>
+    <rect x="524" y="144" width="60" height="166"/>
+    <rect x="550" y="114" width="8" height="30"/>
+    <rect x="592" y="182" width="46" height="128"/>
+    <rect x="650" y="212" width="54" height="98"/>
+  </g>
+  <!-- Warm building window grids -->
+  <g fill="#fde68a" opacity="0.65">
+    <rect x="124" y="194" width="6" height="6"/><rect x="138" y="194" width="6" height="6"/><rect x="148" y="212" width="6" height="6"/>
+    <rect x="247" y="172" width="7" height="7"/><rect x="262" y="172" width="7" height="7"/><rect x="276" y="172" width="7" height="7"/>
+    <rect x="247" y="192" width="7" height="7"/><rect x="262" y="210" width="7" height="7"/><rect x="276" y="210" width="7" height="7"/>
+    <rect x="536" y="160" width="8" height="6"/><rect x="552" y="160" width="8" height="6"/><rect x="568" y="160" width="8" height="6"/>
+    <rect x="536" y="178" width="8" height="6"/><rect x="568" y="196" width="8" height="6"/><rect x="552" y="214" width="8" height="6"/>
+    <rect x="602" y="200" width="6" height="6"/><rect x="618" y="216" width="6" height="6"/>
+  </g>
+  <!-- Coastal highway & water reflection -->
+  <rect x="0" y="308" width="800" height="142" fill="url(#bay)"/>
+  <line x1="0" y1="312" x2="800" y2="312" stroke="#f97316" stroke-opacity="0.6" stroke-width="2"/>
+  <rect x="362" y="324" width="76" height="5" rx="2" fill="#fdba74" opacity="0.5"/>
+  <rect x="348" y="340" width="104" height="4" rx="2" fill="#fb7185" opacity="0.35"/>
+  <!-- Silhouetted coastal palms -->
+  <path d="M52 450 Q62 360 76 285" stroke="#020617" stroke-width="9" fill="none"/>
+  <path d="M76 285 Q40 264 16 282 M76 285 Q48 250 32 252 M76 285 Q96 254 128 264 M76 285 Q102 274 126 294" stroke="#020617" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M748 450 Q736 368 722 296" stroke="#020617" stroke-width="9" fill="none"/>
+  <path d="M722 296 Q758 276 784 292 M722 296 Q746 262 768 266 M722 296 Q696 266 668 278" stroke="#020617" stroke-width="5" stroke-linecap="round" fill="none"/>
+</svg>

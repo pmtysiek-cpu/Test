@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ssky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="48%" stop-color="#1e293b"/>
+      <stop offset="82%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <radialGradient id="beacon" cx="62%" cy="48%" r="34%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.88"/>
+      <stop offset="35%" stop-color="#ea580c" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#ssky)"/>
+  <rect width="800" height="450" fill="url(#beacon)"/>
+  <!-- Northern mountain ridges -->
+  <path d="M0 290 L110 212 L220 264 L350 186 L490 258 L620 202 L745 248 L800 225 L800 340 L0 340 Z" fill="#1e293b"/>
+  <path d="M0 320 L165 258 L295 305 L445 255 L605 298 L800 250 L800 450 L0 450 Z" fill="#0f172a"/>
+  <!-- Industrial outpost tower & antenna -->
+  <g fill="#020617">
+    <polygon points="480,305 496,178 514,178 530,305"/>
+    <rect x="474" y="172" width="62" height="14" rx="2"/>
+    <rect x="488" y="150" width="34" height="24"/>
+    <rect x="503" y="114" width="4" height="38"/>
+    <rect x="430" y="255" width="54" height="54"/>
+    <rect x="530" y="264" width="76" height="48"/>
+  </g>
+  <!-- Outpost warm beacon & window glow -->
+  <circle cx="505" cy="114" r="5" fill="#fbbf24"/>
+  <rect x="495" y="156" width="20" height="10" rx="1" fill="#fde68a" opacity="0.95"/>
+  <rect x="444" y="270" width="12" height="10" fill="#fb923c" opacity="0.8"/>
+  <rect x="556" y="278" width="16" height="10" fill="#fb923c" opacity="0.72"/>
+  <!-- Pine forest silhouette foreground -->
+  <path d="M0 450 L0 315 L24 275 L46 318 L72 268 L98 320 L130 282 L158 326 L194 292 L222 336 L262 315 L292 356 L800 356 L800 450 Z" fill="#020617"/>
+  <rect width="800" height="450" fill="url(#mist)"/>
+</svg>

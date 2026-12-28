@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="42%" stop-color="#7c2d12"/>
+      <stop offset="78%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="72%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.95"/>
+      <stop offset="40%" stop-color="#f59e0b" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#1c1917"/>
+    </linearGradient>
+    <linearGradient id="wallR" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#57260a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#0c0a09"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <rect width="800" height="450" fill="url(#sun)"/>
+  <!-- Distant desert citadel & dome -->
+  <path d="M230 290 L230 205 L265 205 L265 188 L315 188 L315 215 L360 215 L360 245 L465 245 L465 200 C465 170 520 170 520 200 L520 245 L575 245 L575 290 Z" fill="#431407" opacity="0.72"/>
+  <rect x="488" y="160" width="8" height="24" fill="#431407" opacity="0.72"/>
+  <!-- Midground courtyard wall & arches -->
+  <path d="M0 300 L0 155 L220 155 L220 295 L180 295 L180 232 C180 205 130 205 130 232 L130 295 L88 295 L88 232 C88 205 38 205 38 232 L38 300 Z" fill="url(#wallL)"/>
+  <path d="M560 305 L560 138 L615 138 L615 120 L800 120 L800 305 L745 305 L745 235 C745 204 685 204 685 235 L685 305 Z" fill="url(#wallR)"/>
+  <!-- Dust shafts -->
+  <polygon points="580,120 340,450 220,450 510,120" fill="#fde68a" opacity="0.09"/>
+  <polygon points="650,150 470,450 385,450 595,150" fill="#fbbf24" opacity="0.08"/>
+  <!-- Foreground sandstone floor & crates -->
+  <polygon points="0,295 800,295 800,450 0,450" fill="url(#ground)"/>
+  <polygon points="210,295 590,295 660,450 135,450" fill="#451a03" opacity="0.45"/>
+  <!-- Tactical crates silhouette -->
+  <rect x="520" y="255" width="66" height="58" rx="3" fill="#292524"/>
+  <rect x="526" y="261" width="54" height="46" fill="none" stroke="#b45309" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="568" y="280" width="56" height="44" rx="3" fill="#1c1917"/>
+  <!-- Warm glowing embers -->
+  <circle cx="315" cy="260" r="2.2" fill="#fde68a" opacity="0.8"/>
+  <circle cx="430" cy="230" r="1.8" fill="#fef3c7" opacity="0.65"/>
+  <circle cx="505" cy="272" r="2.5" fill="#fbbf24" opacity="0.7"/>
+  <circle cx="268" cy="222" r="1.5" fill="#fef3c7" opacity="0.6"/>
+</svg>
