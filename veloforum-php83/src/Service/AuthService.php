@@ -172,12 +172,97 @@ final class AuthService
         return 'login:' . hash('sha256', $ip . '|' . $normLogin);
     }
 
+    private function accountRateLimitKey(string $loginOrEmail): string
+    {
+        $normLogin = mb_strtolower(trim($loginOrEmail));
+        return 'login_acct:' . hash('sha256', $normLogin);
+    }
+
+    private function memberIdRateLimitKey(int $memberId): string
+    {
+        return 'login_uid:' . $memberId;
+    }
+
     /**
-     * Zwraca bieżący stan limitu prób logowania dla IP / podanego loginu.
+     * Lekkie sprawdzenie identyfikatora konta na potrzeby spójnego limitu prób (login i e-mail dzielą jeden licznik).
      *
+     * @return array{id: int, username: string, email: string}|null
+     */
+    private function resolveMemberRateIdentity(string $loginOrEmail): ?array
+    {
+        $trimmed = trim($loginOrEmail);
+        if ($trimmed === '') {
+            return null;
+        }
+        try {
+            $stmt = $this->db->prepare(
+                'SELECT id, username, email FROM vf_members WHERE username = :login OR email = :email LIMIT 1'
+            );
+            $stmt->execute([
+                'login' => $trimmed,
+                'email' => mb_strtolower($trimmed),
+            ]);
+            $row = $stmt->fetch();
+            if (!$row) {
+                return null;
+            }
+            return [
+                'id'       => (int) $row['id'],
+                'username' => (string) ($row['username'] ?? ''),
+                'email'    => (string) ($row['email'] ?? ''),
+            ];
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Buduje zestaw kluczy limitu: samo IP, para (IP + login) oraz samo konto (niezależnie od IP).
+     *
+     * @param array<string, mixed>|null $member
+     * @return list<string>
+     */
+    private function rateLimitKeys(string $loginOrEmail = '', ?array $member = null, bool $forClear = false): array
+    {
+        $keys = [$this->rateLimitKey('')];
+        $normLogin = mb_strtolower(trim($loginOrEmail));
+
+        if ($normLogin !== '') {
+            $keys[] = $this->rateLimitKey($normLogin);
+            $keys[] = $this->accountRateLimitKey($normLogin);
+        }
+
+        $resolved = $member;
+        if ($resolved === null && $normLogin !== '') {
+            $resolved = $this->resolveMemberRateIdentity($normLogin);
+        }
+
+        if ($resolved !== null && !empty($resolved['id'])) {
+            $keys[] = $this->memberIdRateLimitKey((int) $resolved['id']);
+            if ($forClear) {
+                $uname = mb_strtolower(trim((string) ($resolved['username'] ?? '')));
+                $email = mb_strtolower(trim((string) ($resolved['email'] ?? '')));
+                if ($uname !== '') {
+                    $keys[] = $this->rateLimitKey($uname);
+                    $keys[] = $this->accountRateLimitKey($uname);
+                }
+                if ($email !== '') {
+                    $keys[] = $this->rateLimitKey($email);
+                    $keys[] = $this->accountRateLimitKey($email);
+                }
+            }
+        }
+
+        return array_values(array_unique($keys));
+    }
+
+    /**
+     * Zwraca bieżący stan limitu prób logowania dla IP, pary (IP + login) oraz samego konta.
+     *
+     * @param array<string, mixed>|null $member
      * @return array{limited: bool, attempts: int, max: int, remaining: int, retry_after_sec: int, lockout_minutes: int}
      */
-    public function getLoginAttemptStatus(string $loginOrEmail = ''): array
+    public function getLoginAttemptStatus(string $loginOrEmail = '', ?array $member = null): array
     {
         $policy = $this->loginPolicy();
         $max = $policy['max_attempts'];
@@ -196,11 +281,9 @@ final class AuthService
         }
 
         try {
-            $keys = $loginOrEmail !== ''
-                ? array_unique([$this->rateLimitKey(''), $this->rateLimitKey($loginOrEmail)])
-                : [$this->rateLimitKey('')];
+            $keys = $this->rateLimitKeys($loginOrEmail, $member, false);
+            $stmt = $this->db->prepare('SELECT attempts, reset_at FROM vf_rate_limits WHERE rate_key = :rk LIMIT 1');
             foreach ($keys as $rk) {
-                $stmt = $this->db->prepare('SELECT attempts, reset_at FROM vf_rate_limits WHERE rate_key = :rk LIMIT 1');
                 $stmt->execute(['rk' => $rk]);
                 $row = $stmt->fetch();
                 if ($row && (int) $row['reset_at'] > $now) {
@@ -233,7 +316,10 @@ final class AuthService
         return $this->getLoginAttemptStatus($loginOrEmail)['limited'];
     }
 
-    private function recordFailedAttempt(string $loginOrEmail): void
+    /**
+     * @param array<string, mixed>|null $member
+     */
+    private function recordFailedAttempt(string $loginOrEmail, ?array $member = null): void
     {
         $policy = $this->loginPolicy();
         $_SESSION['_vf_login_attempts'][] = time();
@@ -247,7 +333,7 @@ final class AuthService
                    attempts = IF(reset_at <= :now, 1, attempts + 1),
                    reset_at = IF(reset_at <= :now2, :reset2, reset_at)'
             );
-            foreach (array_unique([$this->rateLimitKey(''), $this->rateLimitKey($loginOrEmail)]) as $rk) {
+            foreach ($this->rateLimitKeys($loginOrEmail, $member, false) as $rk) {
                 $upsert->execute([
                     'rk'     => $rk,
                     'reset'  => $resetAt,
@@ -261,16 +347,24 @@ final class AuthService
         }
     }
 
-    private function clearRateLimit(string $loginOrEmail): void
+    /**
+     * @param array<string, mixed>|null $member
+     */
+    private function clearRateLimit(string $loginOrEmail, ?array $member = null): void
     {
         unset($_SESSION['_vf_login_attempts']);
         try {
-            $stmt = $this->db->prepare('DELETE FROM vf_rate_limits WHERE rate_key IN (:k1, :k2) OR reset_at < :now');
-            $stmt->execute([
-                'k1'  => $this->rateLimitKey(''),
-                'k2'  => $this->rateLimitKey($loginOrEmail),
-                'now' => time(),
-            ]);
+            $keys = $this->rateLimitKeys($loginOrEmail, $member, true);
+            $placeholders = [];
+            $params = ['now' => time()];
+            foreach ($keys as $idx => $rk) {
+                $ph = ':k' . $idx;
+                $placeholders[] = $ph;
+                $params['k' . $idx] = $rk;
+            }
+            $sql = 'DELETE FROM vf_rate_limits WHERE rate_key IN (' . implode(', ', $placeholders) . ') OR reset_at < :now';
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($params);
         } catch (\Throwable) {
             // Ignorujemy
         }
@@ -287,7 +381,7 @@ final class AuthService
             return null;
         }
         if ($this->isRateLimited($loginOrEmail)) {
-            $this->logSecurityEvent('login_fail', null, $loginOrEmail ?: 'Gość', 'Odrzucono logowanie — aktywna blokada brute-force.', $ip);
+            $this->logSecurityEvent('login_fail', null, $loginOrEmail ?: 'Gość', 'Odrzucono logowanie — aktywna blokada brute-force (IP/konto).', $ip);
             return null;
         }
 
@@ -308,13 +402,13 @@ final class AuthService
         if (!$member) {
             // Stały czas odpowiedzi (ochrona przed wykrywaniem istniejących loginów)
             password_verify($plainPassword, self::DUMMY_BCRYPT);
-            $this->recordFailedAttempt($loginOrEmail);
+            $this->recordFailedAttempt($loginOrEmail, null);
             $this->logSecurityEvent('login_fail', null, $loginOrEmail ?: 'Gość', 'Nieudana próba logowania (nieznane konto).', $ip);
             return null;
         }
 
         if ((int) $member['is_banned'] === 1 || !$this->verifyMemberPassword($plainPassword, $member)) {
-            $this->recordFailedAttempt($loginOrEmail);
+            $this->recordFailedAttempt($loginOrEmail, $member);
             $reason = (int) $member['is_banned'] === 1 ? 'Konto zablokowane.' : 'Nieprawidłowe hasło.';
             $this->logSecurityEvent('login_fail', (int) $member['id'], (string) $member['username'], 'Nieudane logowanie: ' . $reason, $ip);
             return null;
@@ -333,7 +427,7 @@ final class AuthService
             return null;
         }
 
-        $this->clearRateLimit($loginOrEmail);
+        $this->clearRateLimit($loginOrEmail, $member);
         $this->upgradeHashIfNeeded((int) $member['id'], $plainPassword, $member);
 
         try {

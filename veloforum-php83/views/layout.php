@@ -135,34 +135,17 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Saira:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    if (window.tailwind) {
-      tailwind.config = {
-        darkMode: 'class',
-        corePlugins: { preflight: false },
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Lexend', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
-              display: ['Saira', 'Lexend', 'system-ui', 'sans-serif'],
-              mono: ['ui-monospace', 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'monospace']
-            }
-          }
-        }
-      };
-    }
-  </script>
   <?php
-    $vfStyleVer = '6.82.0.' . (int) (@filemtime(__DIR__ . '/../public/assets/style.css') ?: 0);
-    $vfAppJsVer = '6.79.0.' . (int) (@filemtime(__DIR__ . '/../public/assets/app.js') ?: 0);
+    $vfAssetsDir = __DIR__ . '/../public/assets';
+    $vfFontsVer = '1.0.0.' . (int) (@filemtime($vfAssetsDir . '/vendor/fonts/fonts.css') ?: 0);
+    $vfFaVer = '6.5.2.' . (int) (@filemtime($vfAssetsDir . '/vendor/fontawesome/css/all.min.css') ?: 0);
+    $vfTwVer = '4.3.3.' . (int) (@filemtime($vfAssetsDir . '/vendor/tailwind.min.css') ?: 0);
+    $vfStyleVer = '6.83.0.' . (int) (@filemtime($vfAssetsDir . '/style.css') ?: 0);
+    $vfAppJsVer = '6.79.0.' . (int) (@filemtime($vfAssetsDir . '/app.js') ?: 0);
   ?>
+  <link rel="stylesheet" href="<?= View::e(View::url('/assets/vendor/fonts/fonts.css?v=' . $vfFontsVer)) ?>">
+  <link rel="stylesheet" href="<?= View::e(View::url('/assets/vendor/fontawesome/css/all.min.css?v=' . $vfFaVer)) ?>">
+  <link rel="stylesheet" href="<?= View::e(View::url('/assets/vendor/tailwind.min.css?v=' . $vfTwVer)) ?>">
   <link rel="stylesheet" href="<?= View::e(View::url('/assets/style.css?v=' . $vfStyleVer)) ?>">
   <?php
     $accentKey = (string) ($s['accent_color'] ?? 'blue');
